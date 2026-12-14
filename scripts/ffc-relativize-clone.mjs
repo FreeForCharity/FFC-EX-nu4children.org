@@ -109,6 +109,27 @@ export function cleanHead(html, origin, relPath) {
 }
 
 /**
+ * Site touches for this copy:
+ * - link the charity's favicon / app icons that already ship in public/ (the
+ *   WordPress site had none, and on github.io the browser would otherwise ask
+ *   for freeforcharity.github.io/favicon.ico);
+ * - paint the FFC policy strip in the footer's own dark band (#111). The
+ *   brand-match script walks up from the transparent Twenty Twenty-Four
+ *   <footer> to the light page background, which left a pale strip under
+ *   the dark footer.
+ */
+export function siteTouches(html, depth) {
+  if (html.includes('id="ffc-site-touches"')) return html
+  const up = depth === 0 ? '' : '../'.repeat(depth)
+  const tags =
+    `<link rel="icon" href="${up}favicon.ico" sizes="any" />` +
+    `<link rel="icon" type="image/png" href="${up}icon.png" />` +
+    `<link rel="apple-touch-icon" href="${up}apple-icon.png" />` +
+    '<style id="ffc-site-touches">#ffc-standard-footer{background:#111111!important;color:#ffffff!important}</style>'
+  return html.replace(/<\/head>/i, tags + '</head>')
+}
+
+/**
  * Social-card URLs must be absolute (crawlers do not resolve relative ones),
  * so point og:/twitter: URL metas at the charity's own domain instead.
  */
@@ -132,7 +153,10 @@ export function relativizeDir(dir) {
       .map((s) => s + '/')
       .join('')
     const after = cleanHead(
-      stripEmojiLoader(absolutizeMeta(relativize(before, depth, known), ORIGIN)),
+      siteTouches(
+        stripEmojiLoader(absolutizeMeta(relativize(before, depth, known), ORIGIN)),
+        depth
+      ),
       ORIGIN,
       rel[rel.length - 1] === 'index.html' ? relPath : rel.join('/')
     )
