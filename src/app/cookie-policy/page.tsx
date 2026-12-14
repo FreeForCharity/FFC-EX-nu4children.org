@@ -172,11 +172,11 @@ export default function CookiePolicy() {
             </p>
           </div>
 
-          {/* Zeffy */}
+          {/* Donorbox (this site's donation form; Stripe processes the payments) */}
           <div className="bg-gray-50 p-4 rounded-lg mb-4">
-            <h4 className="font-semibold mb-2 text-[#333]">Zeffy Donation Platform</h4>
+            <h4 className="font-semibold mb-2 text-[#333]">Donorbox Donation Form</h4>
             <p className="text-sm mb-2 text-[#666]">
-              Zero-fee donation processing platform embedded on our website to accept donations.
+              Donation form embedded on our Donate page. Payments are processed by Stripe.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -189,22 +189,31 @@ export default function CookiePolicy() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="py-2 pr-4 font-mono text-[#666]">Zeffy</td>
+                    <td className="py-2 pr-4 font-mono text-[#666]">Donorbox, Stripe</td>
                     <td className="py-2 pr-4 text-[#666]">Donation form and payment processing</td>
-                    <td className="py-2 text-[#666]">Embedded on donation section</td>
+                    <td className="py-2 text-[#666]">Embedded on the Donate page</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p className="text-xs mt-2 text-gray-600">
-              Privacy Policy:{' '}
+              Privacy Policies:{' '}
               <a
-                href="https://www.zeffy.com/privacy"
+                href="https://donorbox.org/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline"
               >
-                https://www.zeffy.com/privacy
+                https://donorbox.org/privacy
+              </a>
+              ,{' '}
+              <a
+                href="https://stripe.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                https://stripe.com/privacy
               </a>
             </p>
           </div>
