@@ -15,7 +15,7 @@
  *
  *   node scripts/ffc-relativize-clone.mjs [dir]   (default: public)
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -152,7 +152,7 @@ export function relativizeDir(dir) {
       .slice(0, -1)
       .map((s) => s + '/')
       .join('')
-    const after = cleanHead(
+    let after = cleanHead(
       siteTouches(
         stripEmojiLoader(absolutizeMeta(relativize(before, depth, known), ORIGIN)),
         depth
@@ -160,6 +160,7 @@ export function relativizeDir(dir) {
       ORIGIN,
       rel[rel.length - 1] === 'index.html' ? relPath : rel.join('/')
     )
+    if (GENERATED.has(rel[0])) after = clearCurrentMenu(after)
     if (after !== before) {
       writeFileSync(file, after)
       changed++
@@ -187,6 +188,16 @@ export function relativizeDir(dir) {
  * at whatever path was requested, so page-relative URLs cannot work; a <base>
  * pointing at the site root (the /<repo>/ folder on github.io) fixes that.
  */
+/**
+ * Wrapped policy pages and the 404 reuse the home page's menu, which marks
+ * Home as the current page. Remove that highlight there.
+ */
+export function clearCurrentMenu(html) {
+  return html
+    .replace(/(class="[^"]*?)\s*\bcurrent-menu-item\b/g, '$1')
+    .replace(/\s+aria-current="page"/g, '')
+}
+
 export async function write404(outDir) {
   const { wrapPolicyPage } = await import('./ffc-wrap-policy-pages.mjs')
   const shellPath = join(outDir, 'index.html')
@@ -198,15 +209,17 @@ export async function write404(outDir) {
     '<p><a href="./">Go to the home page</a></p></main></body></html>'
   let html = wrapPolicyPage(shell, page, '', 0)
   if (!html) return false
+  html = clearCurrentMenu(html)
   const base =
     '<script>document.write(\'<base href="\'+(location.hostname.slice(-10)===".github.io"' +
     '?"/"+location.pathname.split("/")[1]+"/":"/")+\'">\')</script>'
   html = html.replace(/<head(\s[^>]*)?>/i, (m) => m + base)
   html = html.replace(/<meta name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex">')
   writeFileSync(join(outDir, '404.html'), html)
+  // Next also exports 404/index.html and _not-found/index.html, which Pages
+  // serves as ordinary 200 pages. Drop them so only 404.html answers misses.
   for (const dir of ['404', '_not-found'])
-    if (existsSync(join(outDir, dir, 'index.html')))
-      writeFileSync(join(outDir, dir, 'index.html'), html)
+    rmSync(join(outDir, dir), { recursive: true, force: true })
   return true
 }
 
